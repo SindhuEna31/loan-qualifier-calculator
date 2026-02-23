@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Qualifier Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 min-h-screen py-12 px-4 font-sans">
+    <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+        <div class="bg-indigo-700 p-6 text-white text-center">
+            <h1 class="text-2xl font-bold">🏦 Loan Qualifier Pro</h1>
+            <p class="text-indigo-100 text-sm">Automated Credit Risk Assessment</p>
+        </div>
+
+        <div class="p-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Monthly Gross Income ($)</label>
+                    <input type="number" id="income" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="e.g. 5000">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Total Monthly Debts ($)</label>
+                    <input type="number" id="debts" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="e.g. 1500">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Requested Loan ($)</label>
+                    <input type="number" id="loanAmount" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="e.g. 20000">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Credit Score</label>
+                    <input type="number" id="creditScore" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="300-850">
+                </div>
+            </div>
+
+            <div class="flex gap-4 mb-8">
+                <button onclick="loadExample()" class="flex-1 py-3 px-4 bg-slate-100 text-slate-700 font-bold rounded-lg hover:bg-slate-200 transition">Load Example</button>
+                <button onclick="calculateLoan()" class="flex-1 py-3 px-4 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700 transition shadow-lg">Assess Application</button>
+            </div>
+
+            <div id="resultCard" class="hidden p-6 rounded-xl border-2 transition-all duration-500">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 id="statusTitle" class="text-xl font-bold uppercase tracking-wider"></h3>
+                    <div id="dtiBadge" class="px-3 py-1 rounded-full text-xs font-bold"></div>
+                </div>
+                <p id="decisionText" class="text-slate-600 text-sm leading-relaxed"></p>
+            </div>
+
+            <p style="text-align:center; font-size:12px; color:#94a3b8; margin-top: 40px; border-top: 1px solid #f1f5f9; padding-top: 15px;">
+                Developed by <strong>Sindhu Enagandula</strong> | FinTech Portfolio Project
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const examples = [
+            { inc: 6000, deb: 1200, loan: 30000, cred: 750 },
+            { inc: 3500, deb: 1800, loan: 15000, cred: 620 },
+            { inc: 8500, deb: 4000, loan: 100000, cred: 580 }
+        ];
+        let exIndex = 0;
+
+        function loadExample() {
+            const ex = examples[exIndex];
+            document.getElementById('income').value = ex.inc;
+            document.getElementById('debts').value = ex.deb;
+            document.getElementById('loanAmount').value = ex.loan;
+            document.getElementById('creditScore').value = ex.cred;
+            exIndex = (exIndex + 1) % examples.length;
+            calculateLoan();
+        }
+
+        function calculateLoan() {
+            const inc = parseFloat(document.getElementById('income').value) || 0;
+            const deb = parseFloat(document.getElementById('debts').value) || 0;
+            const cred = parseFloat(document.getElementById('creditScore').value) || 0;
+            
+            if(!inc) return alert("Please enter income");
+
+            const dti = (deb / inc) * 100;
+            const resultCard = document.getElementById('resultCard');
+            const statusTitle = document.getElementById('statusTitle');
+            const dtiBadge = document.getElementById('dtiBadge');
+            const decisionText = document.getElementById('decisionText');
+
+            resultCard.classList.remove('hidden');
+
+            if (dti <= 36 && cred >= 700) {
+                resultCard.className = "p-6 rounded-xl border-2 bg-emerald-50 border-emerald-200";
+                statusTitle.className = "text-xl font-bold text-emerald-700 uppercase tracking-wider";
+                statusTitle.innerText = "Approved";
+                dtiBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-200 text-emerald-800";
+                dtiBadge.innerText = `DTI: ${dti.toFixed(1)}%`;
+                decisionText.innerText = "Client meets all primary lending criteria. Low risk profile identified based on DTI and Credit Score.";
+            } else if (dti <= 43 && cred >= 640) {
+                resultCard.className = "p-6 rounded-xl border-2 bg-amber-50 border-amber-200";
+                statusTitle.className = "text-xl font-bold text-amber-700 uppercase tracking-wider";
+                statusTitle.innerText = "Review Required";
+                dtiBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-amber-200 text-amber-800";
+                dtiBadge.innerText = `DTI: ${dti.toFixed(1)}%`;
+                decisionText.innerText = "Marginal risk. Application requires secondary manual underwriting due to debt levels or credit history.";
+            } else {
+                resultCard.className = "p-6 rounded-xl border-2 bg-rose-50 border-rose-200";
+                statusTitle.className = "text-xl font-bold text-rose-700 uppercase tracking-wider";
+                statusTitle.innerText = "Declined";
+                dtiBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-rose-200 text-rose-800";
+                dtiBadge.innerText = `DTI: ${dti.toFixed(1)}%`;
+                decisionText.innerText = "High risk profile. DTI ratio exceeds standard regulatory thresholds (43%) or credit score is insufficient.";
+            }
+        }
+    </script>
+</body>
+</html>
